@@ -19,14 +19,32 @@
 </head>
 <body>
 <iframe id="app" allow="camera; clipboard-write"></iframe>
+<div id="toast" style="display:none;position:fixed;left:12px;right:12px;bottom:24px;z-index:9;background:#14532d;color:#fff;font:15px sans-serif;padding:12px 14px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.3);text-align:center"></div>
 <script>
   // ลิงก์ Web App (Apps Script) — ถ้า deploy ใหม่แบบได้ลิงก์ใหม่ ให้แก้บรรทัดนี้
   var APP = 'https://script.google.com/macros/s/AKfycbx4rRp6XHGziRi-Cp7nJZDuACV8nS_ni6EA-Eao05Mnaui3xYJ5c1gpFQ5IDcAn3LsR/exec';
+  var KEY = 'chayada_session';
+  function get() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  function put(t) { try { if (t) localStorage.setItem(KEY, t); else localStorage.removeItem(KEY); } catch (e) {} }
+  // แอปใน iframe ขอ/ฝาก token การเข้าสู่ระบบไว้ที่หน้านี้ (iPhone ล้างที่เก็บของ iframe บ่อย แต่หน้านี้เก็บได้ถาวร)
+  window.addEventListener('message', function (e) {
+    if (!/^https:\/\/([a-z0-9-]+\.)*googleusercontent\.com$/.test(e.origin)) return;
+    var d = e.data || {};
+    if (d.type === 'chayada-hello') e.source.postMessage({ type: 'chayada-session', token: get() }, e.origin);
+    if (d.type === 'chayada-save' && (d.token === '' || /^[a-f0-9]{40,80}$/.test(d.token))) put(d.token);
+  });
   // หลังเข้าสู่ระบบ LINE จะส่งกลับมาที่หน้านี้พร้อม code/state → ส่งต่อเข้าแอปใน iframe แล้วล้างออกจากแถบที่อยู่
   var q = new URLSearchParams(location.search), out = new URLSearchParams({ wrap: '1' });
   ['code', 'state', 'error', 'error_description'].forEach(function (k) { if (q.get(k)) out.set(k, q.get(k)); });
   if (location.search) history.replaceState(null, '', location.pathname);
   document.getElementById('app').src = APP + '?' + out.toString();
+  var standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  if (q.get('code') && !standalone) {
+    var t = document.getElementById('toast');
+    t.textContent = '✅ เข้าสู่ระบบแล้ว — ถ้าเริ่มจากไอคอนมิเตอร์ชญาดา กลับไปที่ไอคอนได้เลย';
+    t.style.display = 'block';
+    setTimeout(function () { t.style.display = 'none'; }, 8000);
+  }
 </script>
 </body>
 </html>
