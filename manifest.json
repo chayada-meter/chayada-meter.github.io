@@ -1,0 +1,20 @@
+{
+  "name": "มิเตอร์ชญาดา",
+  "short_name": "มิเตอร์ชญาดา",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#1d4e6e",
+  "theme_color": "#1d4e6e",
+  "icons": [
+    {
+      "src": "https://ch.line-scdn.net/0hbb6bgh1xPU0LGyAsfqBCGltGNi84eSNGKS8pKmZwKAkkVxwTNAIEaSxOFgUlUCVnPy0tWy9gPB0uQAhwNxwXXGtIPzR8eXlkfy45VGZwKA16ex8acQ/f256x256",
+      "sizes": "256x256",
+      "type": "image/png"
+    },
+    {
+      "src": "https://ch.line-scdn.net/0hbb6bgh1xPU0LGyAsfqBCGltGNi84eSNGKS8pKmZwKAkkVxwTNAIEaSxOFgUlUCVnPy0tWy9gPB0uQAhwNxwXXGtIPzR8eXlkfy45VGZwKA16ex8acQ",
+      "sizes": "1280x1280",
+      "type": "image/jpeg"
+    }
+  ]
+}
