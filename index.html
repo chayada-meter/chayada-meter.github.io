@@ -23,6 +23,7 @@
   <div style="background:#fff;border-radius:14px;padding:18px;max-width:360px;width:100%;text-align:center">
     <div id="fname" style="font-weight:600;margin-bottom:14px;word-break:break-all"></div>
     <a id="fdl" target="_blank" style="display:block;padding:12px;margin-bottom:8px;border-radius:10px;background:#1d4e6e;color:#fff;text-decoration:none">⬇️ เปิด / ดาวน์โหลด / แชร์</a>
+    <button id="fsend" style="display:none;width:100%;padding:12px;margin-bottom:8px;border:0;border-radius:10px;background:#06c755;color:#fff;font-size:16px">📨 ส่ง PDF (ไม่มีลิงก์) — ทดลอง</button>
     <button onclick="document.getElementById('filebox').style.display='none'" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:10px;background:#fff;font-size:15px">ปิด</button>
   </div>
 </div>
@@ -50,6 +51,12 @@
     document.getElementById('filebox').style.display = 'flex';
     document.getElementById('fname').textContent = name;
     var dl = document.getElementById('fdl'); dl.href = url; dl.download = name;
+    // ทดลอง: แชร์ไฟล์ + ข้อความ (ไม่มี url) — ถ้า LINE ยอมรับ จะได้ PDF + ข้อความ ไม่มีลิงก์
+    var file = null; try { file = new File([blob], name, { type: mime }); } catch (e) {}
+    var txt = name.replace(/\.pdf$/i, '').replace(/^ห้อง/, 'ใบแจ้งหนี้ ห้อง ');
+    var sd = document.getElementById('fsend');
+    sd.style.display = file && navigator.canShare && navigator.canShare({ files: [file], text: txt }) ? 'block' : 'none';
+    sd.onclick = function () { navigator.share({ files: [file], text: txt }).catch(function () {}); };
   }
   // หลังเข้าสู่ระบบ LINE จะส่งกลับมาที่หน้านี้พร้อม code/state → ส่งต่อเข้าแอปใน iframe แล้วล้างออกจากแถบที่อยู่
   var q = new URLSearchParams(location.search), out = new URLSearchParams({ wrap: '1' });
