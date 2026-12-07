@@ -19,6 +19,14 @@
 </head>
 <body>
 <iframe id="app" allow="camera; clipboard-write"></iframe>
+<div id="filebox" style="display:none;position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.45);align-items:center;justify-content:center;padding:16px;font:16px sans-serif">
+  <div style="background:#fff;border-radius:14px;padding:18px;max-width:360px;width:100%;text-align:center">
+    <div id="fname" style="font-weight:600;margin-bottom:14px;word-break:break-all"></div>
+    <button id="fshare" style="display:none;width:100%;padding:12px;margin-bottom:8px;border:0;border-radius:10px;background:#1d4e6e;color:#fff;font-size:16px">📤 แชร์ / บันทึก / พิมพ์</button>
+    <a id="fdl" target="_blank" style="display:block;padding:12px;margin-bottom:8px;border-radius:10px;background:#e8f0f5;color:#1d4e6e;text-decoration:none">⬇️ เปิด / ดาวน์โหลด</a>
+    <button onclick="document.getElementById('filebox').style.display='none'" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:10px;background:#fff;font-size:15px">ปิด</button>
+  </div>
+</div>
 <div id="toast" style="display:none;position:fixed;left:12px;right:12px;bottom:24px;z-index:9;background:#14532d;color:#fff;font:15px sans-serif;padding:12px 14px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.3);text-align:center"></div>
 <script>
   // ลิงก์ Web App (Apps Script) — ถ้า deploy ใหม่แบบได้ลิงก์ใหม่ ให้แก้บรรทัดนี้
@@ -31,8 +39,23 @@
     var d = e.data || {};
     if (d.type === 'chayada-hello') e.source.postMessage({ type: 'chayada-session', token: get('chayada_session'), nonce: get('chayada_nonce') }, e.origin);
     if (d.type === 'chayada-save' && (d.token === '' || /^[a-f0-9]{40,80}$/.test(d.token))) put('chayada_session', d.token);
+    if (d.type === 'chayada-file' && typeof d.b64 === 'string') { e.source.postMessage({ type: 'chayada-file-ok' }, e.origin); showFile(d); }
     if (d.type === 'chayada-nonce' && (d.nonce === '' || /^[a-f0-9]{32}$/.test(d.nonce))) put('chayada_nonce', d.nonce);
   });
+  // ไฟล์ใบแจ้งหนี้ที่แอปส่งมา: เปิด/ดาวน์โหลด หรือแชร์ (บันทึกลงไฟล์ · พิมพ์ · ส่ง LINE)
+  function showFile(d) {
+    var name = String(d.name || 'file.pdf').replace(/[<>:"|?*\\\/]/g, '_'), mime = d.mime === 'application/zip' ? 'application/zip' : 'application/pdf';
+    var bin = atob(d.b64), u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    var blob = new Blob([u8], { type: mime }), url = URL.createObjectURL(blob), file = null;
+    try { file = new File([blob], name, { type: mime }); } catch (e) {}
+    document.getElementById('filebox').style.display = 'flex';
+    document.getElementById('fname').textContent = name;
+    var dl = document.getElementById('fdl'); dl.href = url; dl.download = name;
+    var sh = document.getElementById('fshare');
+    sh.style.display = file && navigator.canShare && navigator.canShare({ files: [file] }) ? 'block' : 'none';
+    sh.onclick = function () { navigator.share({ files: [file] }).catch(function () {}); };
+  }
   // หลังเข้าสู่ระบบ LINE จะส่งกลับมาที่หน้านี้พร้อม code/state → ส่งต่อเข้าแอปใน iframe แล้วล้างออกจากแถบที่อยู่
   var q = new URLSearchParams(location.search), out = new URLSearchParams({ wrap: '1' });
   ['code', 'state', 'error', 'error_description'].forEach(function (k) { if (q.get(k)) out.set(k, q.get(k)); });
